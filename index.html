@@ -3,78 +3,147 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Apex Airgun Parts &amp; Pieces — The World Door</title>
     <style>
       * { box-sizing: border-box; }
-      /* Living background — world-door range at golden hour.
-         Animated scene built in this page's own code; generated clips are
-         PENDING-GENERATION (see build record). Canvas fixed behind plates. */
-      #range-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-      body { margin: 0; background: #2b2118; color: #23281f; font-family: Georgia, "Times New Roman", serif; font-size: 17px; line-height: 1.55; }
-      header, main, footer { position: relative; z-index: 1; }
-      header { background: rgba(30, 70, 48, 0.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: #f7f1e3; padding: 28px 20px 24px; border-bottom: 3px solid rgba(201, 162, 39, 0.9); box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
-      header .wrap { max-width: 880px; margin: 0 auto; }
-      header h1 { margin: 0 0 8px; font-size: 32px; line-height: 1.2; font-weight: bold; letter-spacing: 0.2px; }
-      header p { margin: 0; font-size: 18px; color: #e8dfc8; max-width: 640px; }
-      main { max-width: 880px; margin: 0 auto; padding: 8px 20px 40px; }
-      section { margin-top: 26px; background: rgba(255, 253, 246, 0.92); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); border: 1px solid rgba(216, 207, 174, 0.9); border-radius: 12px; padding: 20px 22px 10px; box-shadow: 0 8px 24px rgba(20, 14, 6, 0.28); animation: plate-in 0.7s ease both; }
-      section:nth-of-type(2) { animation-delay: 0.06s; } section:nth-of-type(3) { animation-delay: 0.12s; } section:nth-of-type(4) { animation-delay: 0.18s; } section:nth-of-type(5) { animation-delay: 0.24s; } section:nth-of-type(6) { animation-delay: 0.30s; } section:nth-of-type(7) { animation-delay: 0.36s; }
+      /* THE FRAME (STYLE-DOCTRINE §9.6): newspaper world, full banner across
+         the top, divs and a side column, photo-frame cards in the rollout,
+         rolodex paging, cards translucent at rest and opaque as they come up,
+         one poster card behind that every card slides in front of.
+         The poster card is the living scene on the canvas: the widow target
+         downrange, a shooter on the gun, the kill shot in the digital target
+         zone — drawn in this page's own code; generated clips are
+         PENDING-GENERATION (see build record). Register: the Black Widow
+         target (doctrine §9.3) — red · white · black marks over a hunter
+         green-and-brown scene (doctrine §9.4). Dark always. */
+      #poster-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+      body { margin: 0; background: #0b0b0c; color: #ece9e1; font-family: Georgia, "Times New Roman", serif; font-size: 17px; line-height: 1.55; }
+      header, .layout, footer { position: relative; z-index: 1; }
+      .bolt { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #f5f3ec 0%, #9a978c 38%, #3c3c40 78%, #17181a 100%); box-shadow: inset 0 0 2px rgba(0,0,0,0.9), 0 1px 2px rgba(0,0,0,0.7); pointer-events: none; }
+      .bolt::before, .bolt::after { content: ""; position: absolute; left: 50%; top: 50%; background: rgba(10,10,12,0.85); }
+      .bolt::before { width: 7px; height: 1.6px; transform: translate(-50%, -50%); }
+      .bolt::after { width: 1.6px; height: 7px; transform: translate(-50%, -50%); }
+      .bolt.tl { left: 7px; top: 7px; } .bolt.tr { right: 7px; top: 7px; } .bolt.bl { left: 7px; bottom: 7px; } .bolt.br { right: 7px; bottom: 7px; }
+      /* Masthead — the newspaper nameplate band, full width. */
+      header { background: rgba(8, 8, 10, 0.88); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); border-bottom: 4px solid #d9232e; box-shadow: 0 12px 34px rgba(0,0,0,0.6); padding: 22px 20px 18px; }
+      header .wrap { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; gap: 18px; }
+      header .mark { flex: 0 0 auto; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.8)); }
+      header h1 { margin: 0 0 4px; font-family: "Arial Black", "Archivo Black", Impact, sans-serif; font-size: 31px; line-height: 1.12; letter-spacing: 0.6px; text-transform: uppercase; color: #f5f3ec; }
+      header p { margin: 0; font-size: 17px; color: #c9c5b9; max-width: 640px; }
+      header .dateline { border-top: 1px solid rgba(245,243,236,0.22); margin-top: 12px; padding-top: 8px; font-size: 13px; letter-spacing: 2.2px; text-transform: uppercase; color: #8f8c81; display: flex; justify-content: space-between; max-width: 1120px; margin-left: auto; margin-right: auto; }
+      header .dateline .red { color: #d9232e; }
+      /* Divs and a side column. */
+      .layout { max-width: 1120px; margin: 0 auto; padding: 6px 20px 42px; display: grid; grid-template-columns: minmax(0, 1fr) 248px; gap: 22px; align-items: start; }
+      main { min-width: 0; }
+      /* Glass cards — translucent at rest, opaque as they come up. */
+      .card { position: relative; margin-top: 24px; background: rgba(13, 14, 16, 0.62); backdrop-filter: blur(9px) saturate(1.1); -webkit-backdrop-filter: blur(9px) saturate(1.1); border: 1px solid rgba(245, 243, 236, 0.20); outline: 1px solid rgba(0,0,0,0.65); outline-offset: 3px; border-radius: 6px; padding: 22px 24px 12px; box-shadow: 0 14px 34px rgba(0,0,0,0.55); animation: plate-in 0.7s ease both; transition: background 0.35s ease, transform 0.35s ease; }
+      .card:nth-of-type(2) { animation-delay: 0.06s; } .card:nth-of-type(3) { animation-delay: 0.12s; } .card:nth-of-type(4) { animation-delay: 0.18s; } .card:nth-of-type(5) { animation-delay: 0.24s; } .card:nth-of-type(6) { animation-delay: 0.30s; } .card:nth-of-type(7) { animation-delay: 0.36s; }
+      .card:hover, .card:focus-within, .card.up { background: rgba(10, 10, 13, 0.93); transform: translateY(-2px); }
       @keyframes plate-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
-      @media (prefers-reduced-motion: reduce) { section { animation: none; } }
-      h2 { font-size: 23px; margin: 0 0 6px; color: #1e4630; }
-      .gold-rule { border: 0; border-top: 3px solid #c9a227; margin: 0 0 14px; }
+      @media (prefers-reduced-motion: reduce) { .card { animation: none; transition: none; } }
+      h2 { font-family: "Arial Black", "Archivo Black", Impact, sans-serif; font-size: 21px; margin: 0 0 6px; color: #f5f3ec; text-transform: uppercase; letter-spacing: 0.8px; }
+      .red-rule { border: 0; border-top: 3px solid #d9232e; margin: 0 0 14px; }
       p { margin: 0 0 12px; } ul { margin: 0 0 12px; padding-left: 22px; } li { margin-bottom: 6px; }
+      strong { color: #f5f3ec; }
+      /* Photo-frame strip — framed glyphs in the rollout. */
+      .frames { display: flex; gap: 12px; margin: 4px 0 14px; flex-wrap: wrap; }
+      .frame { background: #101114; border: 1px solid rgba(245,243,236,0.35); box-shadow: inset 0 0 0 3px #050506, inset 0 0 0 5px rgba(245,243,236,0.5); padding: 10px; line-height: 0; }
+      .frame svg { display: block; }
+      /* Promise cards — photo-frame cards across the section. */
       .promise { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 4px; }
-      .promise .box { background: rgba(255, 253, 246, 0.96); border: 2px solid #1e4630; border-radius: 6px; padding: 16px 14px 12px; text-align: center; }
-      .promise .big { display: block; font-size: 30px; font-weight: bold; color: #1e4630; line-height: 1.1; margin-bottom: 6px; }
-      .promise .small { display: block; font-size: 15px; line-height: 1.4; }
+      .promise .box { background: rgba(16, 17, 20, 0.85); border: 1px solid rgba(245,243,236,0.4); box-shadow: inset 0 0 0 3px #050506, inset 0 0 0 5px rgba(245,243,236,0.45), 0 6px 16px rgba(0,0,0,0.5); padding: 16px 12px 12px; text-align: center; }
+      .promise .big { display: block; font-family: "Arial Black", Impact, sans-serif; font-size: 27px; color: #f5f3ec; line-height: 1.1; margin-bottom: 6px; }
+      .promise .small { display: block; font-size: 15px; line-height: 1.4; color: #d6d2c6; }
       .switcher { display: flex; gap: 10px; margin: 14px 0 12px; flex-wrap: wrap; }
-      .switcher button { font-family: inherit; font-size: 17px; font-weight: bold; min-height: 44px; padding: 10px 22px; border: 2px solid #1e4630; border-radius: 6px; background: #fffdf6; color: #1e4630; cursor: pointer; }
-      .switcher button.active { background: #1e4630; color: #f7f1e3; }
-      .grade-text { background: #fffdf6; border: 1px solid #d8cfae; border-radius: 6px; padding: 16px 18px; }
+      .switcher button { font-family: inherit; font-size: 17px; font-weight: bold; min-height: 44px; padding: 10px 22px; border: 2px solid #f5f3ec; border-radius: 4px; background: rgba(10,10,12,0.85); color: #f5f3ec; cursor: pointer; }
+      .switcher button.active { background: #d9232e; border-color: #d9232e; color: #ffffff; }
+      .grade-text { background: rgba(245, 243, 236, 0.06); border: 1px solid rgba(245,243,236,0.22); border-radius: 4px; padding: 16px 18px; }
       .grade-text p { margin: 0; }
-      .table-note { font-size: 15px; color: #4a4f42; margin-bottom: 10px; }
-      table { width: 100%; border-collapse: collapse; background: #fffdf6; border: 1px solid #d8cfae; }
-      th, td { text-align: left; vertical-align: top; padding: 11px 12px; border-bottom: 1px solid #e3dcc2; font-size: 16px; }
-      thead th { background: #1e4630; color: #f7f1e3; font-size: 15px; letter-spacing: 0.4px; }
+      .table-note { font-size: 15px; color: #b3afa2; margin-bottom: 10px; }
+      table { width: 100%; border-collapse: collapse; background: rgba(8, 8, 10, 0.55); border: 1px solid rgba(245,243,236,0.25); }
+      th, td { text-align: left; vertical-align: top; padding: 11px 12px; border-bottom: 1px solid rgba(245,243,236,0.13); font-size: 16px; color: #e3e0d5; }
+      thead th { background: #f5f3ec; color: #0b0b0c; font-family: "Arial Black", Impact, sans-serif; font-size: 14px; letter-spacing: 0.6px; text-transform: uppercase; border-bottom: 3px solid #d9232e; }
       tbody tr:last-child td { border-bottom: 0; }
-      td.part { font-weight: bold; color: #1e4630; }
-      .under-table { margin-top: 12px; font-size: 15px; color: #4a4f42; }
-      .deal-board { background: rgba(239, 230, 207, 0.94); border: 2px dashed #8a6d1f; }
-      .deal-board h2 { color: #6b5310; }
-      .deal { background: #fffdf6; border: 1px solid #c9b877; border-radius: 6px; padding: 14px 18px 6px; margin-bottom: 14px; }
-      .deal-part { font-weight: bold; color: #1e4630; font-size: 18px; margin-bottom: 8px; }
+      td.part { font-weight: bold; color: #ffffff; }
+      .under-table { margin-top: 12px; font-size: 15px; color: #b3afa2; }
+      .deal-board { border: 1px dashed rgba(217, 35, 46, 0.75); outline-color: rgba(217,35,46,0.35); }
+      .deal-board h2 { color: #f5f3ec; }
+      .deal { background: rgba(245, 243, 236, 0.05); border: 1px solid rgba(245,243,236,0.25); border-radius: 4px; padding: 14px 18px 6px; margin-bottom: 14px; }
+      .deal-part { font-weight: bold; color: #ffffff; font-size: 18px; margin-bottom: 8px; }
       .deal-facts { margin-bottom: 8px; }
-      footer { border-top: 3px solid #c9a227; background: rgba(30, 70, 48, 0.92); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: #e8dfc8; padding: 20px; text-align: center; font-size: 15px; }
+      /* Side column — the rolodex and the stamp. */
+      aside { position: sticky; top: 18px; margin-top: 24px; }
+      aside .card { margin-top: 0; padding: 18px 16px 10px; }
+      aside .card + .card { margin-top: 20px; }
+      aside h2 { font-size: 16px; }
+      .rolodex { list-style: none; margin: 0 0 10px; padding: 0; }
+      .rolodex li { margin-bottom: 8px; }
+      .rolodex button { width: 100%; text-align: left; font-family: Georgia, serif; font-size: 15.5px; font-weight: bold; color: #ece9e1; background: linear-gradient(180deg, rgba(245,243,236,0.13), rgba(245,243,236,0.04)); border: 1px solid rgba(245,243,236,0.30); border-left: 5px solid #d9232e; border-radius: 3px; padding: 9px 11px; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.45); }
+      .rolodex button:hover, .rolodex button.active { background: #f5f3ec; color: #0b0b0c; }
+      .stamp { border: 3px double #d9232e; color: #ff4b55; font-family: "Arial Black", Impact, sans-serif; text-transform: uppercase; letter-spacing: 1.2px; text-align: center; padding: 12px 8px 10px; transform: rotate(-4deg); font-size: 15px; line-height: 1.5; margin: 6px 4px 14px; }
+      .stamp .big { display: block; font-size: 21px; color: #d9232e; }
+      aside p.small { font-size: 14.5px; color: #b3afa2; }
+      footer { position: relative; border-top: 4px solid #d9232e; background: rgba(8, 8, 10, 0.9); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); color: #c9c5b9; padding: 22px 20px; text-align: center; font-size: 15px; }
+      @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } aside { position: static; } }
       @media (max-width: 700px) {
-        header h1 { font-size: 27px; } .promise { grid-template-columns: repeat(2, 1fr); } section { padding: 16px 14px 8px; }
+        header h1 { font-size: 24px; } .promise { grid-template-columns: repeat(2, 1fr); } .card { padding: 16px 14px 8px; }
         table, thead, tbody, tr, th, td { display: block; } thead { display: none; }
-        tbody tr { border-bottom: 2px solid #d8cfae; padding: 10px 0 6px; } td { border-bottom: 0; padding: 3px 12px; }
-        td.lanes::before { content: "Picker lanes: "; font-weight: bold; color: #4a4f42; }
-        td.read::before { content: "First-pass landed read: "; font-weight: bold; color: #4a4f42; }
+        tbody tr { border-bottom: 2px solid rgba(245,243,236,0.2); padding: 10px 0 6px; } td { border-bottom: 0; padding: 3px 12px; }
+        td.lanes::before { content: "Picker lanes: "; font-weight: bold; color: #b3afa2; }
+        td.read::before { content: "First-pass landed read: "; font-weight: bold; color: #b3afa2; }
       }
     </style>
   </head>
   <body>
-    <canvas id="range-bg" aria-hidden="true"></canvas>
+    <canvas id="poster-bg" aria-hidden="true"></canvas>
     <header>
+      <span class="bolt tl"></span><span class="bolt tr"></span>
       <div class="wrap">
-        <h1>Apex Airgun Parts &amp; Pieces</h1>
-        <p>Airgun parts and pieces through the world door, with the price landed for you.</p>
+        <svg class="mark" width="74" height="74" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="47" fill="#f5f3ec"/>
+          <circle cx="50" cy="50" r="38" fill="none" stroke="#0b0b0c" stroke-width="2"/>
+          <circle cx="50" cy="50" r="29" fill="none" stroke="#0b0b0c" stroke-width="2"/>
+          <circle cx="50" cy="50" r="20" fill="none" stroke="#0b0b0c" stroke-width="2"/>
+          <line x1="50" y1="3" x2="50" y2="97" stroke="#0b0b0c" stroke-width="1.6"/>
+          <line x1="3" y1="50" x2="97" y2="50" stroke="#0b0b0c" stroke-width="1.6"/>
+          <g stroke="#0b0b0c" stroke-width="4.4" stroke-linecap="round" fill="none">
+            <path d="M42 44 L26 26 L14 28"/><path d="M40 54 L16 50 L6 56"/>
+            <path d="M42 64 L24 80 L16 92"/><path d="M47 70 L42 88 L44 97"/>
+            <path d="M58 44 L74 26 L86 28"/><path d="M60 54 L84 50 L94 56"/>
+            <path d="M58 64 L76 80 L84 92"/><path d="M53 70 L58 88 L56 97"/>
+          </g>
+          <ellipse cx="50" cy="47" rx="13.5" ry="17" fill="#0b0b0c"/>
+          <circle cx="50" cy="66" r="7.5" fill="#0b0b0c"/>
+          <path d="M47.5 52 L52.5 52 L50 57 Z M47.5 62 L52.5 62 L50 57 Z" fill="#d9232e"/>
+          <circle cx="50" cy="50" r="4.6" fill="none" stroke="#f5f3ec" stroke-width="1.6"/>
+        </svg>
+        <div>
+          <h1>Apex Airgun Parts &amp; Pieces</h1>
+          <p>Airgun parts and pieces through the world door, with the price landed for you.</p>
+        </div>
       </div>
+      <div class="dateline"><span>The World Door</span><span class="red">Apex Air Solutions</span><span>Parts &amp; Pieces</span></div>
     </header>
-    <main>
-      <section>
+    <div class="layout">
+      <main>
+      <section class="card" id="s-what">
+        <span class="bolt tl"></span><span class="bolt tr"></span><span class="bolt bl"></span><span class="bolt br"></span>
         <h2>What it is</h2>
-        <hr class="gold-rule" />
+        <hr class="red-rule" />
+        <div class="frames" aria-hidden="true">
+          <span class="frame"><svg width="58" height="40" viewBox="0 0 58 40"><g stroke="#f5f3ec" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M4 24 L30 24 L34 18 L50 18"/><path d="M30 24 L32 30 L40 30 L42 24"/><path d="M12 24 L14 31 L22 31 L24 24"/><circle cx="41" cy="14" r="4.4"/><path d="M34 18 L37 14 L45 14 L48 18"/></g><path d="M4 24 L54 24" stroke="#d9232e" stroke-width="1.4"/></svg></span>
+          <span class="frame"><svg width="58" height="40" viewBox="0 0 58 40"><circle cx="29" cy="20" r="15" fill="none" stroke="#f5f3ec" stroke-width="2.2"/><circle cx="29" cy="20" r="8.5" fill="none" stroke="#f5f3ec" stroke-width="1.6"/><path d="M29 2 L29 38 M11 20 L47 20" stroke="#f5f3ec" stroke-width="1.6"/><circle cx="29" cy="20" r="2.6" fill="#d9232e"/></svg></span>
+          <span class="frame"><svg width="58" height="40" viewBox="0 0 58 40"><circle cx="29" cy="20" r="16" fill="#f5f3ec"/><circle cx="29" cy="20" r="11" fill="none" stroke="#0b0b0c" stroke-width="1.6"/><g stroke="#0b0b0c" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M25 16 L16 8"/><path d="M24 22 L12 21"/><path d="M25 27 L17 34"/><path d="M33 16 L42 8"/><path d="M34 22 L46 21"/><path d="M33 27 L41 34"/></g><ellipse cx="29" cy="19" rx="5.4" ry="7" fill="#0b0b0c"/><circle cx="29" cy="28" r="3.2" fill="#0b0b0c"/></svg></span>
+        </div>
         <p>You say the part you need in your own words. Our picker has already gone out and compared the prices for you. The part ships direct from an American warehouse to your door.</p>
         <p>No hunting shelf to shelf. No wondering who has it or what it costs after shipping. You say the part, the picker finds the best price, and the part comes to you.</p>
       </section>
-      <section>
+      <section class="card" id="s-picker">
+        <span class="bolt tl"></span><span class="bolt tr"></span><span class="bolt bl"></span><span class="bolt br"></span>
         <h2>How the picker works</h2>
-        <hr class="gold-rule" />
+        <hr class="red-rule" />
         <p>The picker checks the shelves you would check yourself, and more:</p>
         <ul>
           <li>The big stores: Walmart, Advance, and Pro Parts.</li>
@@ -86,9 +155,10 @@
         <p>The price you see is the <strong>best landed price</strong>. That means the whole price, with shipping already in it. There is no extra shipping charge added later.</p>
         <p>Shipping is free from your seat, because it is already baked into the landed price. And every purchase earns <strong>purchase points</strong>.</p>
       </section>
-      <section>
+      <section class="card" id="s-promise">
+        <span class="bolt tl"></span><span class="bolt tr"></span><span class="bolt bl"></span><span class="bolt br"></span>
         <h2>The promise, in four numbers</h2>
-        <hr class="gold-rule" />
+        <hr class="red-rule" />
         <div class="promise">
           <div class="box"><span class="big">2 days</span><span class="small">Parts land in 2 days from an American warehouse, shipped.</span></div>
           <div class="box"><span class="big">72 hours</span><span class="small">The program window: 72 hours from order to door.</span></div>
@@ -98,15 +168,17 @@
         <p style="margin-top: 14px;">The price you see is the whole price — tax, shipping, and every cost behind the part are already figured in, and nothing is added at the end. The part is already landed in the United States, duty paid, ready to ship.</p>
         <p>Your order turns around in the time printed with the listing — and nothing on this assembly takes longer than 14 days.</p>
       </section>
-      <section>
+      <section class="card" id="s-stand">
+        <span class="bolt tl"></span><span class="bolt tr"></span><span class="bolt bl"></span><span class="bolt br"></span>
         <h2>How we stand</h2>
-        <hr class="gold-rule" />
+        <hr class="red-rule" />
         <p><strong>We never touch a part, and we never pay for shipping.</strong> The drop-ship assembly carries the part from the warehouse straight to your door.</p>
         <p>What we carry is the price, the page, the guarantee, and the day-5 human being. That is our whole job, and we stand behind it.</p>
       </section>
-      <section>
+      <section class="card" id="s-grade">
+        <span class="bolt tl"></span><span class="bolt tr"></span><span class="bolt bl"></span><span class="bolt br"></span>
         <h2>The grade, in your own words</h2>
-        <hr class="gold-rule" />
+        <hr class="red-rule" />
         <p>When you ask for a part, you say the grade in your own query words. There are two grades:</p>
         <div class="switcher">
           <button type="button" id="btn-oem" class="active" onclick="showGrade('oem')">OEM replacement</button>
@@ -117,9 +189,10 @@
         </div>
         <p style="margin-top: 12px;">The picker never quietly swaps one grade for the other. The grade you ask for is the grade the picker hunts.</p>
       </section>
-      <section>
+      <section class="card" id="s-table">
+        <span class="bolt tl"></span><span class="bolt tr"></span><span class="bolt bl"></span><span class="bolt br"></span>
         <h2>The picker table</h2>
-        <hr class="gold-rule" />
+        <hr class="red-rule" />
         <p class="table-note">Picker first pass — checked December 4, 2026. These are the staple airgun parts, the lanes the picker runs for each one, and the first-pass landed read.</p>
         <table>
           <thead><tr><th>Part</th><th>Picker lanes</th><th>First-pass landed read</th></tr></thead>
@@ -140,9 +213,10 @@
         </table>
         <p class="under-table">Prices move; a first-pass read is the picker's read on the day it was checked — the picker runs again at order time and the price it lands then is the price paid.</p>
       </section>
-      <section class="deal-board">
+      <section class="card deal-board" id="s-deals">
+        <span class="bolt tl"></span><span class="bolt tr"></span><span class="bolt bl"></span><span class="bolt br"></span>
         <h2>Sourced deals — the deal board</h2>
-        <hr class="gold-rule" />
+        <hr class="red-rule" />
         <p>These are straight deals the picker found on eBay. They are shown with their real terms — price plus postage equals the landed figure, and the seller's own delivery window.</p>
         <p>A deal sits on this board, not under the program promise, when its delivery window cannot carry the 72-hour program — no marketplace deal gets dressed in a guarantee it cannot keep.</p>
         <div class="deal">
@@ -156,8 +230,36 @@
           </ul>
         </div>
       </section>
-    </main>
-    <footer>Apex Airgun Parts &amp; Pieces · An Apex Air Solutions storefront · Parts search runs through the Michigan Money Saver picker program.</footer>
+      </main>
+      <aside>
+        <div class="card">
+          <span class="bolt tl"></span><span class="bolt tr"></span><span class="bolt bl"></span><span class="bolt br"></span>
+          <h2>The Rolodex</h2>
+          <hr class="red-rule" />
+          <ul class="rolodex">
+            <li><button type="button" data-target="s-what" class="active">What it is</button></li>
+            <li><button type="button" data-target="s-picker">How the picker works</button></li>
+            <li><button type="button" data-target="s-promise">The promise, in four numbers</button></li>
+            <li><button type="button" data-target="s-stand">How we stand</button></li>
+            <li><button type="button" data-target="s-grade">The grade, in your own words</button></li>
+            <li><button type="button" data-target="s-table">The picker table</button></li>
+            <li><button type="button" data-target="s-deals">Sourced deals — the deal board</button></li>
+          </ul>
+          <p class="small">Flip the card up. The glass clears, the card comes solid, and the poster stays behind it.</p>
+        </div>
+        <div class="card">
+          <span class="bolt tl"></span><span class="bolt tr"></span><span class="bolt bl"></span><span class="bolt br"></span>
+          <h2>The stamp</h2>
+          <hr class="red-rule" />
+          <div class="stamp"><span class="big">Landed</span>United States · Duty Paid<br />Ready to Ship</div>
+          <p class="small">Every price on this door is the whole price, stamped at the door — nothing added at the end.</p>
+        </div>
+      </aside>
+    </div>
+    <footer>
+      <span class="bolt tl"></span><span class="bolt tr"></span>
+      Apex Airgun Parts &amp; Pieces · An Apex Air Solutions storefront · Parts search runs through the Michigan Money Saver picker program.
+    </footer>
     <script>
       var gradeText = {
         oem: "<strong>OEM replacement</strong> means the part made to the original maker's standard — the same part the maker put in the gun, or the maker's own replacement for it. If you ask for OEM, the picker looks for OEM. Nothing else gets quietly put in its place.",
@@ -168,59 +270,192 @@
         document.getElementById("btn-oem").className = (which === "oem") ? "active" : "";
         document.getElementById("btn-generic").className = (which === "generic") ? "active" : "";
       }
-      /* Background action — the world-door range at golden hour,
-         drawn in code: gold field at golden hour, swinging steel
-         downrange, pellet streaks striking steel, and a globe-topped
-         post turning slowly in the field wind at the edge of the
-         range — this lane's own seat in the air-guns world.
-         Generated clips are PENDING-GENERATION. Lightweight canvas;
-         the picker never waits on it. Pauses when the tab is hidden. */
+      /* Rolodex paging — a tab brings its card up: the card comes
+         opaque and to the front of the glass; the rest settle back. */
       (function () {
-        var cv = document.getElementById("range-bg");
+        var tabs = document.querySelectorAll(".rolodex button");
+        function bringUp(id, scroll) {
+          var cards = document.querySelectorAll("main .card");
+          for (var i = 0; i < cards.length; i++) { cards[i].classList.toggle("up", cards[i].id === id); }
+          for (var j = 0; j < tabs.length; j++) { tabs[j].classList.toggle("active", tabs[j].getAttribute("data-target") === id); }
+          if (scroll) { var el = document.getElementById(id); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); } }
+        }
+        for (var k = 0; k < tabs.length; k++) {
+          tabs[k].addEventListener("click", function () { bringUp(this.getAttribute("data-target"), true); });
+        }
+      })();
+      /* Poster card — the widow's range at night, drawn in code.
+         A night range in hunter green and brown: pine ridge, ground,
+         a trophy buck standing downrange. The widow target hangs in
+         the digital target zone — white rings, the black widow on the
+         bullseye, the mark in red · white · black. Foreground left, a
+         shooter on an assault-style air rifle with the big optics kit
+         rides the bench. On the cycle the zone drifts, settles, and
+         the APEX kill shot lands on the widow: flash, streak, red
+         impact, the APEX stamp in the zone. Generated clips are
+         PENDING-GENERATION. Lightweight canvas; the picker never
+         waits on it. Pauses when the tab is hidden. */
+      (function () {
+        var cv = document.getElementById("poster-bg");
         if (!cv || !cv.getContext) return;
         var ctx = cv.getContext("2d");
         var W = 0, H = 0, t = 0, running = true;
-        var targets = [], streaks = [];
+        var specks = [];
         function size() {
-          W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; targets = [];
-          for (var i = 0; i < 5; i++) { targets.push({ x: W * (0.14 + i * 0.18), y: H * 0.62, ph: i * 1.3, hit: 0 }); }
+          W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; specks = [];
+          for (var i = 0; i < 46; i++) { specks.push({ x: Math.random() * W, y: Math.random() * H, s: Math.random() * 1.8 + 0.4, v: Math.random() * 0.14 + 0.03, ph: Math.random() * 7 }); }
         }
         size(); window.addEventListener("resize", size);
         document.addEventListener("visibilitychange", function () { running = !document.hidden; if (running) requestAnimationFrame(frame); });
+        function ridge(yBase, amp, col, seed) {
+          ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, yBase);
+          for (var x = 0; x <= W; x += 26) { var y = yBase - (Math.sin(x * 0.011 + seed) * amp + Math.sin(x * 0.031 + seed * 2) * amp * 0.4); ctx.lineTo(x, y); }
+          ctx.lineTo(W, yBase + 4); ctx.lineTo(0, yBase + 4); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = col; ctx.lineWidth = 3;
+          for (var p = 0; p < 26; p++) { var px = ((p * 173 + seed * 91) % Math.max(W, 1)); var py = yBase - (Math.sin(px * 0.011 + seed) * amp + Math.sin(px * 0.031 + seed * 2) * amp * 0.4); ctx.beginPath(); ctx.moveTo(px, py + 2); ctx.lineTo(px - 5, py - 16); ctx.lineTo(px, py - 26); ctx.lineTo(px + 5, py - 16); ctx.lineTo(px, py + 2); ctx.stroke(); }
+        }
+        function buck(x, gy, s) {
+          ctx.save(); ctx.translate(x, gy); ctx.scale(s, s); ctx.fillStyle = "#070707"; ctx.strokeStyle = "#070707";
+          ctx.beginPath(); ctx.ellipse(0, -34, 30, 13, 0, 0, 7); ctx.fill();
+          ctx.lineWidth = 5; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(-20, -26); ctx.lineTo(-21, 0); ctx.moveTo(-12, -25); ctx.lineTo(-12, 0); ctx.moveTo(16, -25); ctx.lineTo(17, 0); ctx.moveTo(24, -26); ctx.lineTo(25, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(24, -42); ctx.quadraticCurveTo(36, -52, 40, -62); ctx.lineWidth = 8; ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(43, -64, 8, 5.4, -0.5, 0, 7); ctx.fill();
+          ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(40, -68); ctx.lineTo(36, -80); ctx.lineTo(30, -84); ctx.moveTo(36, -80); ctx.lineTo(37, -90); ctx.moveTo(44, -69); ctx.lineTo(44, -82); ctx.lineTo(50, -88); ctx.moveTo(44, -82); ctx.lineTo(40, -92); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-29, -38); ctx.lineTo(-38, -32); ctx.lineWidth = 4; ctx.stroke();
+          ctx.restore();
+        }
+        function widow(cx, cy, r) {
+          ctx.save(); ctx.translate(cx, cy);
+          ctx.strokeStyle = "#0a0a0a"; ctx.lineCap = "round";
+          var legs = [
+            [-0.30, -0.28, -0.62, -0.72, -0.86, -0.70], [-0.38, -0.02, -0.80, -0.10, -1.02, 0.06],
+            [-0.34, 0.26, -0.68, 0.58, -0.80, 0.88], [-0.16, 0.42, -0.26, 0.78, -0.20, 1.02],
+            [0.30, -0.28, 0.62, -0.72, 0.86, -0.70], [0.38, -0.02, 0.80, -0.10, 1.02, 0.06],
+            [0.34, 0.26, 0.68, 0.58, 0.80, 0.88], [0.16, 0.42, 0.26, 0.78, 0.20, 1.02]
+          ];
+          ctx.lineWidth = r * 0.052;
+          for (var i = 0; i < legs.length; i++) { var L = legs[i]; ctx.beginPath(); ctx.moveTo(L[0] * r, L[1] * r); ctx.lineTo(L[2] * r, L[3] * r); ctx.lineTo(L[4] * r, L[5] * r); ctx.stroke(); }
+          ctx.fillStyle = "#0a0a0a";
+          ctx.beginPath(); ctx.ellipse(0, -0.10 * r, 0.335 * r, 0.42 * r, 0, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 0.335 * r, 0.185 * r, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 0.52 * r, 0.085 * r, 0, 7); ctx.fill();
+          ctx.fillStyle = "#d9232e";
+          ctx.beginPath(); ctx.moveTo(-0.055 * r, 0.06 * r); ctx.lineTo(0.055 * r, 0.06 * r); ctx.lineTo(0, 0.155 * r); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-0.055 * r, 0.25 * r); ctx.lineTo(0.055 * r, 0.25 * r); ctx.lineTo(0, 0.155 * r); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+        function target(cx, cy, r, shud) {
+          ctx.save(); ctx.translate(cx + shud, cy);
+          ctx.fillStyle = "#eceade"; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+          ctx.strokeStyle = "rgba(160,155,140,0.8)"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.strokeStyle = "#141414"; ctx.lineWidth = Math.max(2, r * 0.016);
+          var rings = [0.82, 0.64, 0.46, 0.28];
+          for (var i = 0; i < rings.length; i++) { ctx.beginPath(); ctx.arc(0, 0, r * rings[i], 0, 7); ctx.stroke(); }
+          ctx.lineWidth = Math.max(1.4, r * 0.010);
+          ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.stroke();
+          ctx.fillStyle = "#141414"; ctx.font = "bold " + Math.round(r * 0.13) + "px Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          var nums = ["5", "6", "7", "8", "9"], npos = [-0.905, -0.73, -0.55, -0.37, -0.185];
+          for (var n = 0; n < nums.length; n++) { ctx.fillText(nums[n], npos[n] * r, -r * 0.115); }
+          ctx.fillStyle = "#0a0a0a"; ctx.beginPath(); ctx.arc(0, 0, r * 0.115, 0, 7); ctx.fill();
+          widow(0, -r * 0.02, r * 0.92);
+          ctx.restore();
+        }
         function frame() {
           if (!running) return; t += 0.016;
+          var gy = H * 0.86;
           var sky = ctx.createLinearGradient(0, 0, 0, H);
-          sky.addColorStop(0, "#2e3a5c"); sky.addColorStop(0.45, "#a85a2e"); sky.addColorStop(0.68, "#e8b04e"); sky.addColorStop(0.681, "#6d7a3a"); sky.addColorStop(1, "#3f4d26");
+          sky.addColorStop(0, "#060607"); sky.addColorStop(0.55, "#0a0c0a"); sky.addColorStop(0.72, "#10130d"); sky.addColorStop(0.721, "#171a10"); sky.addColorStop(1, "#141009");
           ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-          ctx.fillStyle = "rgba(255,220,140,0.95)"; ctx.beginPath(); ctx.arc(W * 0.74, H * 0.60, 38, 0, 7); ctx.fill();
-          ctx.strokeStyle = "rgba(30,50,20,0.55)"; ctx.lineWidth = 2;
-          for (var g = 0; g < 40; g++) { var gx = (g * 97) % W, gy = H * 0.72 + ((g * 53) % (H * 0.26)); var sway = Math.sin(t * 1.4 + g) * 6; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + sway, gy - 16); ctx.stroke(); }
-          for (var i = 0; i < targets.length; i++) {
-            var tg = targets[i]; var ang = Math.sin(t * 1.1 + tg.ph) * 0.18 + tg.hit * Math.sin(t * 9) * 0.3; tg.hit *= 0.985;
-            ctx.strokeStyle = "#241a10"; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(tg.x - 16, H * 0.86); ctx.lineTo(tg.x, tg.y); ctx.lineTo(tg.x + 16, H * 0.86); ctx.stroke();
-            ctx.save(); ctx.translate(tg.x, tg.y); ctx.rotate(ang);
-            ctx.fillStyle = "#d8d3c8"; ctx.strokeStyle = "#5a5348"; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(0, 22, 15, 0, 7); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "#b3402e"; ctx.beginPath(); ctx.arc(0, 22, 6, 0, 7); ctx.fill(); ctx.restore();
+          ctx.strokeStyle = "rgba(245,243,236,0.045)"; ctx.lineWidth = 2;
+          for (var e = 0; e < 3; e++) { ctx.beginPath(); ctx.arc(W * 0.70, H * 0.44, 150 + e * 95, 0, 7); ctx.stroke(); }
+          ridge(gy - H * 0.10, 12, "#0d130c", 3); ridge(gy - H * 0.045, 8, "#111709", 8);
+          ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(0, gy, W, H - gy);
+          for (var s = 0; s < specks.length; s++) { var sp = specks[s]; sp.x += sp.v; if (sp.x > W + 4) { sp.x = -4; sp.y = Math.random() * H; } ctx.fillStyle = "rgba(230,226,214," + (0.05 + 0.04 * Math.sin(t + sp.ph)) + ")"; ctx.fillRect(sp.x, sp.y, sp.s, sp.s); }
+          buck(W * 0.315, gy, Math.max(0.7, H / 900));
+          /* the cycle: drift, settle, shot, stamp */
+          var CYC = 9.5, ct = t % CYC;
+          var tcx = W * 0.70, tcy = H * 0.44, tr = Math.min(W, H) * 0.255;
+          var zx = tcx, zy = tcy;
+          if (ct < 5) { zx += Math.sin(ct * 1.35) * 15; zy += Math.cos(ct * 1.05) * 11; }
+          else if (ct < 6.4) { var k = (ct - 5) / 1.4; k = 1 - (1 - k) * (1 - k); zx += Math.sin(5 * 1.35) * 15 * (1 - k); zy += Math.cos(5 * 1.05) * 11 * (1 - k); }
+          var shotT = ct - 6.4;
+          var shud = (shotT > 0 && shotT < 0.9) ? Math.sin(shotT * 42) * 3.2 * (1 - shotT / 0.9) : 0;
+          target(tcx, tcy, tr, shud);
+          /* digital target zone — brackets, readouts, reticle */
+          var zw = tr * 2.42, zh = tr * 2.42, zxp = zx - zw / 2, zyp = zy - zh / 2, bl = 26;
+          ctx.strokeStyle = "rgba(245,243,236,0.85)"; ctx.lineWidth = 2.4;
+          var corners = [[zxp, zyp, 1, 1], [zxp + zw, zyp, -1, 1], [zxp, zyp + zh, 1, -1], [zxp + zw, zyp + zh, -1, -1]];
+          for (var c = 0; c < 4; c++) { var cn = corners[c]; ctx.beginPath(); ctx.moveTo(cn[0] + bl * cn[2], cn[1]); ctx.lineTo(cn[0], cn[1]); ctx.lineTo(cn[0], cn[1] + bl * cn[3]); ctx.stroke(); }
+          ctx.strokeStyle = "#d9232e"; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(zxp + bl + 6, zyp); ctx.lineTo(zxp + bl + 20, zyp); ctx.moveTo(zxp + zw - bl - 20, zyp + zh); ctx.lineTo(zxp + zw - bl - 6, zyp + zh); ctx.stroke();
+          ctx.fillStyle = "rgba(245,243,236,0.9)"; ctx.font = "bold 11px 'Courier New', monospace"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+          ctx.fillText("DIGITAL TARGET ZONE", zxp + 10, zyp + 20);
+          ctx.fillStyle = "#ff4b55"; ctx.fillText("ZONE 9 · TROPHY CLASS", zxp + 10, zyp + 37);
+          ctx.fillStyle = "rgba(245,243,236,0.55)"; ctx.fillText("WIDOW ON THE BULL", zxp + 10, zyp + zh - 12);
+          var rr = (ct < 5) ? tr * 0.52 : (ct < 6.4 ? tr * (0.52 - 0.17 * k) : tr * 0.35);
+          ctx.strokeStyle = "rgba(245,243,236,0.9)"; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(zx, zy, rr, 0, 7); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(zx - rr - 9, zy); ctx.lineTo(zx - rr * 0.3, zy); ctx.moveTo(zx + rr * 0.3, zy); ctx.lineTo(zx + rr + 9, zy); ctx.moveTo(zx, zy - rr - 9); ctx.lineTo(zx, zy - rr * 0.3); ctx.moveTo(zx, zy + rr * 0.3); ctx.lineTo(zx, zy + rr + 9); ctx.stroke();
+          if (ct >= 5) { ctx.fillStyle = "#d9232e"; ctx.beginPath(); ctx.arc(zx, zy, 3, 0, 7); ctx.fill(); }
+          /* shooter + assault-style air rifle with the optics kit, foreground left */
+          var bob = Math.sin(t * 1.15) * 1.6;
+          ctx.save(); ctx.translate(0, bob);
+          var mx = W * 0.455, my = gy - H * 0.205;
+          ctx.fillStyle = "#050505"; ctx.strokeStyle = "#050505"; ctx.lineCap = "round";
+          ctx.fillRect(W * 0.03, gy - H * 0.055, W * 0.30, H * 0.055);
+          ctx.beginPath(); ctx.ellipse(W * 0.115, gy - H * 0.155, W * 0.052, H * 0.085, 0.22, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.arc(W * 0.168, gy - H * 0.245, H * 0.037, 0, 7); ctx.fill();
+          ctx.fillRect(W * 0.148, gy - H * 0.235, W * 0.055, H * 0.016);
+          ctx.save(); ctx.translate(W * 0.185, gy - H * 0.205); ctx.rotate(-0.015);
+          ctx.fillRect(-W * 0.055, -H * 0.012, W * 0.115, H * 0.034);
+          ctx.fillRect(W * 0.055, -H * 0.006, W * 0.115, H * 0.020);
+          ctx.fillRect(W * 0.168, -H * 0.0035, W * 0.105, H * 0.0135);
+          ctx.fillRect(W * 0.268, -H * 0.0075, W * 0.017, H * 0.021);
+          ctx.fillRect(W * 0.085, -H * 0.036, W * 0.105, H * 0.0155);
+          ctx.fillRect(W * 0.098, -H * 0.048, W * 0.020, H * 0.013);
+          ctx.fillRect(W * 0.148, -H * 0.046, W * 0.016, H * 0.011);
+          ctx.beginPath(); ctx.moveTo(W * 0.178, -H * 0.036); ctx.lineTo(W * 0.205, -H * 0.036); ctx.lineTo(W * 0.200, -H * 0.020); ctx.lineTo(W * 0.183, -H * 0.020); ctx.closePath(); ctx.fill();
+          ctx.fillRect(W * 0.030, H * 0.020, W * 0.015, H * 0.042);
+          ctx.beginPath(); ctx.moveTo(W * 0.068, H * 0.018); ctx.lineTo(W * 0.082, H * 0.018); ctx.lineTo(W * 0.078, H * 0.055); ctx.lineTo(W * 0.066, H * 0.055); ctx.closePath(); ctx.fill();
+          ctx.restore();
+          ctx.strokeStyle = "rgba(245,243,236,0.13)"; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(W * 0.13, gy - H * 0.205); ctx.lineTo(mx, my); ctx.stroke();
+          ctx.lineWidth = 6; ctx.strokeStyle = "#050505";
+          ctx.beginPath(); ctx.moveTo(W * 0.135, gy - H * 0.115); ctx.lineTo(W * 0.205, gy - H * 0.175); ctx.stroke();
+          ctx.restore();
+          /* the kill shot */
+          if (shotT >= 0 && shotT < 0.16) {
+            var p = shotT / 0.16;
+            ctx.strokeStyle = "rgba(255,255,255,0.95)"; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(mx + (tcx - mx) * Math.max(0, p - 0.25), my + (tcy - my) * Math.max(0, p - 0.25)); ctx.lineTo(mx + (tcx - mx) * p, my + (tcy - my) * p); ctx.stroke();
           }
-          if (Math.random() < 0.03 && targets.length) { var pick = targets[Math.floor(Math.random() * targets.length)]; streaks.push({ x: -20, y: pick.y + 22 + (Math.random() * 10 - 5), tx: pick.x, v: 14 + Math.random() * 8, tg: pick }); }
-          for (var s = streaks.length - 1; s >= 0; s--) { var st = streaks[s]; st.x += st.v; ctx.strokeStyle = "rgba(255,240,200,0.95)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(st.x - 18, st.y); ctx.lineTo(st.x, st.y); ctx.stroke(); if (st.x >= st.tx) { st.tg.hit = 1; streaks.splice(s, 1); } }
-          /* globe-topped post turning slowly in the field wind */
-          var px = W * 0.07, py = H * 0.62;
-          ctx.strokeStyle = "#241a10"; ctx.lineWidth = 5;
-          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 92); ctx.stroke();
-          var gx2 = px, gy2 = py - 112, gr = 22, rot = t * 0.35;
-          ctx.fillStyle = "#3a6ea5"; ctx.strokeStyle = "#1e3448"; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(gx2, gy2, gr, 0, 7); ctx.fill(); ctx.stroke();
-          ctx.strokeStyle = "rgba(247,241,227,0.85)"; ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.ellipse(gx2, gy2, Math.abs(Math.cos(rot)) * gr, gr, 0, 0, 7); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(gx2 - gr, gy2); ctx.lineTo(gx2 + gr, gy2); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(gx2, gy2 - gr); ctx.lineTo(gx2, gy2 + gr); ctx.stroke();
-          var rx = W * 0.88 + Math.sin(t * 0.7) * 10, ry = H * 0.22 + Math.cos(t * 0.9) * 8;
-          ctx.strokeStyle = "rgba(20,20,20,0.65)"; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(rx, ry, 52, 0, 7); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(rx - 52, ry); ctx.lineTo(rx + 52, ry); ctx.moveTo(rx, ry - 52); ctx.lineTo(rx, ry + 52); ctx.stroke();
+          if (shotT >= 0 && shotT < 0.10) {
+            ctx.save(); ctx.translate(mx, my); ctx.fillStyle = "#ffffff";
+            ctx.beginPath(); for (var f = 0; f < 8; f++) { var a = f * 0.785, r1 = 15, r2 = 5; ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.lineTo(Math.cos(a + 0.39) * r2, Math.sin(a + 0.39) * r2); } ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "rgba(217,35,46,0.75)"; ctx.beginPath(); ctx.arc(0, 0, 8, 0, 7); ctx.fill(); ctx.restore();
+          }
+          if (shotT > 0 && shotT < 1.5) {
+            var ia = 1 - shotT / 1.5;
+            ctx.strokeStyle = "rgba(217,35,46," + (0.85 * ia) + ")"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(tcx, tcy, shotT * 95, 0, 7); ctx.stroke();
+            ctx.strokeStyle = "rgba(255,255,255," + (0.7 * ia) + ")"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(tcx, tcy, shotT * 60, 0, 7); ctx.stroke();
+            ctx.save(); ctx.translate(tcx, tcy); ctx.strokeStyle = "rgba(217,35,46," + ia + ")"; ctx.lineWidth = 3.4;
+            for (var b = 0; b < 8; b++) { var ba = b * 0.785 + 0.39; ctx.beginPath(); ctx.moveTo(Math.cos(ba) * 7, Math.sin(ba) * 7); ctx.lineTo(Math.cos(ba) * (16 + shotT * 22), Math.sin(ba) * (16 + shotT * 22)); ctx.stroke(); }
+            ctx.restore();
+          }
+          if (shotT > 0.15 && shotT < 2.6) {
+            var sa = shotT < 0.45 ? (shotT - 0.15) / 0.3 : (shotT > 2.1 ? (2.6 - shotT) / 0.5 : 1);
+            ctx.save(); ctx.translate(zxp + zw - 86, zyp + zh - 52); ctx.rotate(-0.21); ctx.globalAlpha = Math.max(0, Math.min(1, sa));
+            ctx.strokeStyle = "#d9232e"; ctx.lineWidth = 3; ctx.strokeRect(-52, -21, 104, 42);
+            ctx.lineWidth = 1.2; ctx.strokeRect(-47, -16, 94, 32);
+            ctx.fillStyle = "#d9232e"; ctx.font = "26px 'Arial Black', Impact, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("APEX", 0, 1); ctx.restore();
+          }
+          ctx.fillStyle = "#d9232e";
+          for (var tk = 0; tk < 24; tk++) { ctx.fillRect((tk + 0.5) * (W / 24) - 1, H - 9, 2, 5); }
           requestAnimationFrame(frame);
         }
         requestAnimationFrame(frame);
